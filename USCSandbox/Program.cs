@@ -168,6 +168,13 @@ namespace USCSandbox
                 }
 
                 var shaderName = shaderBf["m_ParsedForm"]["m_Name"].AsString;
+
+                if (shaderName.StartsWith("Universal Render Pipeline/"))
+                {
+                    Console.WriteLine($"Skipping shader: {shaderName}");
+                    continue;
+                }
+
                 var shaderProcessor = new ShaderProcessor(shaderBf, ver.Value, platform, dumpEntries);
                 string shaderText = shaderProcessor.Process();
 
