@@ -17,6 +17,7 @@ namespace USCSandbox
                 Console.WriteLine("  [shader path id (or --all to load all shaders)]");
                 Console.WriteLine("  --platform <[d3d11, Switch] (or skip this arg for d3d11)>");
                 Console.WriteLine("  --version <unity version override>");
+                Console.WriteLine("  --dump <unity version override>");
                 return;
             }
 
@@ -26,6 +27,7 @@ namespace USCSandbox
             GPUPlatform platform = GPUPlatform.d3d11;
             UnityVersion? ver = null;
             bool allSet = false;
+            bool dumpEntries = false;
 
             List<string> argList = [];
             for (var i = 0; i < args.Length; i++)
@@ -43,6 +45,9 @@ namespace USCSandbox
                             break;
                         case "--all":
                             allSet = true;
+                            break;
+                        case "--dump":
+                            dumpEntries = true;
                             break;
                         default:
                             Console.WriteLine($"Optional argmuent {arg} is invalid.");
@@ -163,7 +168,7 @@ namespace USCSandbox
                 }
 
                 var shaderName = shaderBf["m_ParsedForm"]["m_Name"].AsString;
-                var shaderProcessor = new ShaderProcessor(shaderBf, ver.Value, platform);
+                var shaderProcessor = new ShaderProcessor(shaderBf, ver.Value, platform, dumpEntries);
                 string shaderText = shaderProcessor.Process();
 
                 Directory.CreateDirectory(Path.Combine(Environment.CurrentDirectory, "out", Path.GetDirectoryName(shaderName)!));
