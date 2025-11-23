@@ -27,6 +27,12 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.USIL.Metadders
         {
             if (operand.operandType == USILOperandType.ConstantBuffer)
             {
+                if (shaderParams.ConstantBuffers == null || shaderParams.ConstantBuffers.Count == 0)
+                {
+                    Console.WriteLine("No ConstantBuffers for operand with array index: " + operand.arrayIndex);
+                    return;
+                }
+
                 int cbRegIdx = operand.registerIndex;
                 int cbArrIdx = operand.arrayIndex;
 
@@ -85,7 +91,7 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.USIL.Metadders
                                 cbParamIndex = (operandMaskAddress - paramCbStart) / paramCbElementSize;
                                 maskIndex -= 4 * cbParamIndex;
                             }
-                            
+
                             cbMasks.Add(maskIndex);
                         }
                     }
