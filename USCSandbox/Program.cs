@@ -173,7 +173,7 @@ namespace USCSandbox
 
                 Directory.CreateDirectory(Path.Combine(Environment.CurrentDirectory, "out", Path.GetDirectoryName(shaderName)!));
                 File.WriteAllText($"{Path.Combine(Environment.CurrentDirectory, "out", shaderName)}.shader", shaderText);
-                Console.WriteLine($"{shaderName} decompiled");
+                Console.WriteLine($"[{shaderInf.PathId}] {shaderName} decompiled");
             }
         }
     }
