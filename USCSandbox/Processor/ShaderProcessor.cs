@@ -41,32 +41,40 @@ namespace USCSandbox.Processor
             var decompressedLengths = _shaderBf["decompressedLengths.Array"];
             var compressedBlob = _shaderBf["compressedBlob.Array"].AsByteArray;
 
+            List<uint> ReadSegmentedField(AssetTypeValueField f)
+            {
+                if (f.Children.Count > 0)
+                    return f["Array"].Select(x => x.AsUInt).ToList();
+                return new List<uint> { f.AsUInt };
+            }
+
             var selectedIndex = platforms.IndexOf((int)_platformId);
 
-            uint selectedOffset;
-            if (offsets[selectedIndex].Children.Count > 0)
-                selectedOffset = offsets[selectedIndex]["Array"][0].AsUInt;
-            else
-                selectedOffset = offsets[selectedIndex].AsUInt;
+            for (int i = 0; i < platforms.Count; i++)
+            {
+                var platOffs = ReadSegmentedField(offsets[i]);
+                var platComp = ReadSegmentedField(compressedLengths[i]);
+                var platDecomp = ReadSegmentedField(decompressedLengths[i]);
+            }
 
-            uint selectedCompressedLength;
-            if (compressedLengths[selectedIndex].Children.Count > 0)
-                selectedCompressedLength = compressedLengths[selectedIndex]["Array"][0].AsUInt;
-            else
-                selectedCompressedLength = compressedLengths[selectedIndex].AsUInt;
+            var platformOffsets = ReadSegmentedField(offsets[selectedIndex]);
+            var platformCompLens = ReadSegmentedField(compressedLengths[selectedIndex]);
+            var platformDecompLens = ReadSegmentedField(decompressedLengths[selectedIndex]);
 
-            uint selectedDecompressedLength;
-            if (offsets[selectedIndex].Children.Count > 0)
-                selectedDecompressedLength = decompressedLengths[selectedIndex]["Array"][0].AsUInt;
-            else
-                selectedDecompressedLength = decompressedLengths[selectedIndex].AsUInt;
+            var decompressedSegments = new List<byte[]>(platformOffsets.Count);
+            for (int seg = 0; seg < platformOffsets.Count; seg++)
+            {
+                var segBuffer = new byte[platformDecompLens[seg]];
+                using (var lz4Decoder = new Lz4DecoderStream(
+                    new MemoryStream(compressedBlob, (int)platformOffsets[seg], (int)platformCompLens[seg])))
+                {
+                    lz4Decoder.Read(segBuffer, 0, (int)platformDecompLens[seg]);
+                }
 
-            var decompressedBlob = new byte[selectedDecompressedLength];
-            var lz4Decoder = new Lz4DecoderStream(new MemoryStream(compressedBlob));
-            lz4Decoder.Read(decompressedBlob, 0, (int)selectedDecompressedLength);
-            lz4Decoder.Dispose();
+                decompressedSegments.Add(segBuffer);
+            }
 
-            var blobManager = new BlobManager(decompressedBlob, _engVer);
+            var blobManager = new BlobManager(decompressedSegments, _engVer);
 
             if (_dumpEntries)
             {

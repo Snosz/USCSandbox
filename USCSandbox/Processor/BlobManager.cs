@@ -5,28 +5,50 @@ namespace USCSandbox.Processor
 {
     public class BlobManager
     {
-        private AssetsFileReader _reader;
-        private UnityVersion _engVer;
+        private readonly List<AssetsFileReader> _segmentReaders;
+        private readonly UnityVersion _engVer;
 
         public List<BlobEntry> Entries;
 
-        public BlobManager(byte[] blob, UnityVersion engVer)
+        public BlobManager(List<byte[]> segments, UnityVersion engVer)
         {
-            _reader = new AssetsFileReader(new MemoryStream(blob));
+            _segmentReaders = new List<AssetsFileReader>(segments.Count);
+            foreach (var segment in segments)
+            {
+                _segmentReaders.Add(new AssetsFileReader(new MemoryStream(segment)));
+            }
             _engVer = engVer;
 
-            var count = _reader.ReadInt32();
+            var tableReader = _segmentReaders[0];
+
+            var count = tableReader.ReadInt32();
+
             Entries = new List<BlobEntry>(count);
             for (var i = 0; i < count; i++)
             {
-                Entries.Add(new BlobEntry(_reader, engVer));
+                Entries.Add(new BlobEntry(tableReader, engVer));
             }
+
+            for (var i = 0; i < Entries.Count; i++)
+            {
+                var e = Entries[i];
+                if (e.Segment >= _segmentReaders.Count)
+                {
+                    continue;
+                }
+
+                var reader = _segmentReaders[e.Segment];
+                reader.BaseStream.Position = e.Offset;
+            }
+
         }
 
         public byte[] GetRawEntry(int index)
         {
-            _reader.BaseStream.Position = Entries[index].Offset;
-            return _reader.ReadBytes(Entries[index].Length);
+            var e = Entries[index];
+            var reader = _segmentReaders[e.Segment];
+            reader.BaseStream.Position = e.Offset;
+            return reader.ReadBytes(Entries[index].Length);
         }
 
         public ShaderParams GetShaderParams(int index)
