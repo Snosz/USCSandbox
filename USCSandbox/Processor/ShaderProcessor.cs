@@ -119,8 +119,8 @@ namespace USCSandbox.Processor
                 .ToList();
 
             var subPrograms = basketsInfo.Select(x => x.subProg).ToList();
-            ShaderGpuProgramType[] vertTypes = [ShaderGpuProgramType.DX11VertexSM40, ShaderGpuProgramType.ConsoleVS];
-            ShaderGpuProgramType[] fragTypes = [ShaderGpuProgramType.DX11PixelSM40, ShaderGpuProgramType.ConsoleFS];
+            ShaderGpuProgramType[] vertTypes = [ShaderGpuProgramType.DX11VertexSM40, ShaderGpuProgramType.DX11VertexSM50, ShaderGpuProgramType.ConsoleVS];
+            ShaderGpuProgramType[] fragTypes = [ShaderGpuProgramType.DX11PixelSM40, ShaderGpuProgramType.DX11PixelSM50, ShaderGpuProgramType.ConsoleFS];
             var firstVert = subPrograms.FirstOrDefault(x => vertTypes.Contains(x.GetProgramType(_engVer)));
             var firstFrag = subPrograms.FirstOrDefault(x => fragTypes.Contains(x.GetProgramType(_engVer)));
 
@@ -245,15 +245,15 @@ namespace USCSandbox.Processor
                     structSb.Append(new string(' ', depth * 4));
                     structSb.Append("#else");
                 }
-                else if ((!noVertexVariants && programType == ShaderGpuProgramType.DX11VertexSM40)
-                        || (!noFragmentVariants && programType == ShaderGpuProgramType.DX11PixelSM40))
+                else if ((!noVertexVariants && (programType == ShaderGpuProgramType.DX11VertexSM40 || programType == ShaderGpuProgramType.DX11VertexSM50))
+                        || (!noFragmentVariants && (programType == ShaderGpuProgramType.DX11PixelSM40 || programType == ShaderGpuProgramType.DX11PixelSM50)))
                 {
                     string preprocessorDirective;
-                    if ((!encounterdVert && programType == ShaderGpuProgramType.DX11VertexSM40)
-                        || (!encounterdFrag && programType == ShaderGpuProgramType.DX11PixelSM40))
+                    if ((!encounterdVert && (programType == ShaderGpuProgramType.DX11VertexSM40 || programType == ShaderGpuProgramType.DX11VertexSM50))
+                        || (!encounterdFrag && (programType == ShaderGpuProgramType.DX11PixelSM40 || programType == ShaderGpuProgramType.DX11PixelSM50)))
                     {
                         preprocessorDirective = "if";
-                        if (programType == ShaderGpuProgramType.DX11VertexSM40)
+                        if (programType == ShaderGpuProgramType.DX11VertexSM40 || programType == ShaderGpuProgramType.DX11VertexSM50)
                         {
                             encounterdVert = true;
                         }
@@ -290,7 +290,9 @@ namespace USCSandbox.Processor
 
                 switch (programType)
                 {
+                    case ShaderGpuProgramType.DX11VertexSM50:
                     case ShaderGpuProgramType.DX11VertexSM40:
+                    case ShaderGpuProgramType.DX11PixelSM50:
                     case ShaderGpuProgramType.DX11PixelSM40:
                         {
                             var conv = new USCShaderConverter();
@@ -597,6 +599,11 @@ namespace USCSandbox.Processor
 
                     var vertProgInfos = vertInfo.GetForPlatform((int)GetVertexProgramForPlatform(_platformId));
                     var fragProgInfos = fragInfo.GetForPlatform((int)GetFragmentProgramForPlatform(_platformId));
+                    if (_platformId == GPUPlatform.d3d11)
+                    {
+                        vertProgInfos.AddRange(vertInfo.GetForPlatform((int)ShaderGpuProgramType.DX11VertexSM50));
+                        fragProgInfos.AddRange(fragInfo.GetForPlatform((int)ShaderGpuProgramType.DX11PixelSM50));
+                    }
 
                     // we should hopefully only have one of each type, but just in case...
                     // todo: cleanup
