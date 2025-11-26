@@ -17,13 +17,15 @@ namespace USCSandbox.Processor
         private UnityVersion _engVer;
         private StringBuilderIndented _sb;
         private bool _dumpEntries;
+        private bool _firstVariantOnly;
 
-        public ShaderProcessor(AssetTypeValueField shaderBf, UnityVersion engVer, GPUPlatform platformId, bool dumpEntries)
+        public ShaderProcessor(AssetTypeValueField shaderBf, UnityVersion engVer, GPUPlatform platformId, bool dumpEntries, bool firstVariantOnly)
         {
             _engVer = engVer;
             _shaderBf = shaderBf;
             _platformId = platformId;
             _dumpEntries = dumpEntries;
+            _firstVariantOnly = firstVariantOnly;
             _sb = new StringBuilderIndented();
         }
 
@@ -616,6 +618,18 @@ namespace USCSandbox.Processor
                     {
                         vertProgInfos.AddRange(vertInfo.GetForPlatform((int)ShaderGpuProgramType.DX11VertexSM50));
                         fragProgInfos.AddRange(fragInfo.GetForPlatform((int)ShaderGpuProgramType.DX11PixelSM50));
+                    }
+
+                    if (_firstVariantOnly)
+                    {
+                        if (vertProgInfos.Count > 1)
+                        {
+                            vertProgInfos = vertProgInfos.Take(1).ToList();
+                        }
+                        if (fragProgInfos.Count > 1)
+                        {
+                            fragProgInfos = fragProgInfos.Take(1).ToList();
+                        }
                     }
 
                     // we should hopefully only have one of each type, but just in case...

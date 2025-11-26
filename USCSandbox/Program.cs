@@ -18,6 +18,7 @@ namespace USCSandbox
                 Console.WriteLine("  --platform <[d3d11, Switch] (or skip this arg for d3d11)>");
                 Console.WriteLine("  --version <unity version override>");
                 Console.WriteLine("  --dump (saves dbg_entries to folder)");
+                Console.WriteLine("  --firstvariant (output only the first variant)");
                 return;
             }
 
@@ -28,6 +29,7 @@ namespace USCSandbox
             UnityVersion? ver = null;
             bool allSet = false;
             bool dumpEntries = false;
+            bool firstVariantOnly = false;
 
             List<string> argList = [];
             for (var i = 0; i < args.Length; i++)
@@ -48,6 +50,9 @@ namespace USCSandbox
                             break;
                         case "--dump":
                             dumpEntries = true;
+                            break;
+                        case "--firstvariant":
+                            firstVariantOnly = true;
                             break;
                         default:
                             Console.WriteLine($"Optional argmuent {arg} is invalid.");
@@ -175,7 +180,7 @@ namespace USCSandbox
                     continue;
                 }
 
-                var shaderProcessor = new ShaderProcessor(shaderBf, ver.Value, platform, dumpEntries);
+                var shaderProcessor = new ShaderProcessor(shaderBf, ver.Value, platform, dumpEntries, firstVariantOnly);
                 string shaderText = shaderProcessor.Process();
 
                 Directory.CreateDirectory(Path.Combine(Environment.CurrentDirectory, "out", Path.GetDirectoryName(shaderName)!));
