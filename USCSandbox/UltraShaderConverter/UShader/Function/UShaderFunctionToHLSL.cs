@@ -111,6 +111,12 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Functi
                 _indentLevel++;
                 foreach (USILInputOutput input in _shader.inputs)
                 {
+                    if (input.type == "SV_InstanceID")
+                    {
+                        AppendLine("UNITY_VERTEX_INPUT_INSTANCE_ID");
+                        continue;
+                    }
+
                     AppendLine($"{input.format} {input.name} : {input.type};");
                 }
                 _indentLevel--;
@@ -121,6 +127,12 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Functi
                 _indentLevel++;
                 foreach (USILInputOutput output in _shader.outputs)
                 {
+                    if (output.type == "SV_InstanceID")
+                    {
+                        AppendLine("UNITY_VERTEX_INPUT_INSTANCE_ID");
+                        continue;
+                    }
+
                     AppendLine($"{output.format} {output.name} : {output.type};");
                 }
                 _indentLevel--;
