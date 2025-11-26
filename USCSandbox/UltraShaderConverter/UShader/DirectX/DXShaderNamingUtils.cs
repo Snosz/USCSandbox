@@ -155,11 +155,11 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Direct
 
             string name = input.name switch
             {
-                "SV_POSITION" => "position",
-                "SV_Position" => "position",
+                "SV_POSITION" => "positionHCS",
+                "SV_Position" => "positionHCS",
                 "SV_IsFrontFace" => "facing",
                 "POSITION" => "positionOS",
-                "NORMAL" => "normalOS",
+                "NORMAL" => "normal",
                 "TEXCOORD" => $"uv{input.index}",
 
                 _ => type.ToLower(),
