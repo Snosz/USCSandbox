@@ -17,7 +17,7 @@ namespace USCSandbox
                 Console.WriteLine("  [shader path id (or --all to load all shaders)]");
                 Console.WriteLine("  --platform <[d3d11, Switch] (or skip this arg for d3d11)>");
                 Console.WriteLine("  --version <unity version override>");
-                Console.WriteLine("  --dump <unity version override>");
+                Console.WriteLine("  --dump (saves dbg_entries to folder)");
                 return;
             }
 
