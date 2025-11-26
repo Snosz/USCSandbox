@@ -22,12 +22,13 @@
 		public static readonly char[] ITER_CHARS = new char[] { 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u' };
 
 		// should be functions
-		public const string VERT_INPUT_NAME = "v";
-		public const string VERT_OUTPUT_LOCAL_NAME = "o";
-		public const string VERT_TO_FRAG_STRUCT_NAME = "v2f";
+		public const string VERT_INPUT_NAME = "IN";
+		public const string VERT_OUTPUT_LOCAL_NAME = "OUT";
+		public const string VERT_TO_FRAG_STRUCT_NAME = "Varyings";
+		public const string VERT_INPUT_STRUCT_NAME = "Attributes";
 
-		public const string FRAG_INPUT_NAME = "inp";
+		public const string FRAG_INPUT_NAME = "IN";
 		public const string FRAG_OUTPUT_LOCAL_NAME = "o";
-		public const string FRAG_OUTPUT_STRUCT_NAME = "fout";
+		public const string FRAG_OUTPUT_STRUCT_NAME = "half4";
 	}
 }
