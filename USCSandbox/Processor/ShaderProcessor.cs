@@ -146,6 +146,8 @@ namespace USCSandbox.Processor
                 defineSb.AppendLine("#pragma fragment frag");
             }
 
+            defineSb.AppendLine("#pragma target 5.0");
+
             defineSb.AppendLine();
 
             defineSb.Append(new string(' ', depth * 4));
