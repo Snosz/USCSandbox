@@ -173,7 +173,9 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Direct
                 ISGN.Input dxInput = dxInputs[i];
 
                 string inputFormat = DXShaderNamingUtils.GetISGNFormatName(dxInput);
-                string inputType = dxInput.name + ((dxInput.index > 0) ? dxInput.index : "");
+                string inputType = dxInput.name == "TEXCOORD"
+                    ? $"{dxInput.name}{dxInput.index}"
+                    : dxInput.name + ((dxInput.index > 0) ? dxInput.index : "");
                 string inputName = DXShaderNamingUtils.GetISGNInputName(dxInput);
                 int register = dxInput.register;
                 int mask = dxInput.mask;
@@ -202,7 +204,9 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Direct
                 OSGN.Output dxOutput = dxOutputs[i];
 
                 string outputFormat = DXShaderNamingUtils.GetOSGNFormatName(dxOutput);
-                string outputType = dxOutput.name + ((dxOutput.index > 0) ? dxOutput.index : "");
+                string outputType = dxOutput.name == "TEXCOORD"
+                    ? $"{dxOutput.name}{dxOutput.index}"
+                    : dxOutput.name + ((dxOutput.index > 0) ? dxOutput.index : "");
                 string outputName = DXShaderNamingUtils.GetOSGNOutputName(dxOutput);
                 int register = dxOutput.register;
                 int mask = dxOutput.mask;
