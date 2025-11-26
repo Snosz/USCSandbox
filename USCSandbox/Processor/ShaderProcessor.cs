@@ -106,7 +106,7 @@ namespace USCSandbox.Processor
             List<ShaderProgramBasket> baskets,
             int depth)
         {
-            _sb.AppendLine("CGPROGRAM");
+            _sb.AppendLine("HLSLPROGRAM");
 
             var defineSb = new StringBuilder();
             var passSb = new StringBuilder();
@@ -143,6 +143,11 @@ namespace USCSandbox.Processor
                 defineSb.Append(new string(' ', depth * 4));
                 defineSb.AppendLine("#pragma fragment frag");
             }
+
+            defineSb.AppendLine();
+
+            defineSb.Append(new string(' ', depth * 4));
+            defineSb.AppendLine("#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"");
 
             defineSb.AppendLine();
 
@@ -362,7 +367,7 @@ namespace USCSandbox.Processor
             _sb.AppendNoIndent(defineSb.ToString());
             _sb.AppendNoIndent(passSb.ToString());
 
-            _sb.AppendLine("ENDCG");
+            _sb.AppendLine("ENDHLSL");
             _sb.AppendLine("");
         }
 
