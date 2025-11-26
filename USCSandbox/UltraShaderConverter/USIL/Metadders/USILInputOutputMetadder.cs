@@ -70,12 +70,17 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.USIL.Metadders
                     int[] realMatchedMask = MatchMaskToInputOutput(operand.mask, output.mask, false);
                     operand.mask = matchedMask;
 
+                    bool isFragmentColorTarget = shader.shaderFunctionType == UShaderFunctionType.Fragment &&
+                        output.type.StartsWith("SV_Target", System.StringComparison.OrdinalIgnoreCase);
+
                     operand.metadataName = shader.shaderFunctionType switch
                     {
                         UShaderFunctionType.Vertex => $"{USILConstants.VERT_OUTPUT_LOCAL_NAME}.{output.name}",
+                        UShaderFunctionType.Fragment when isFragmentColorTarget => USILConstants.FRAG_OUTPUT_LOCAL_NAME,
                         UShaderFunctionType.Fragment => $"{USILConstants.FRAG_OUTPUT_LOCAL_NAME}.{output.name}",
                         _ => $"unk_output.{output.name}",
                     };
+
                     operand.metadataNameAssigned = true;
                 }
             }
