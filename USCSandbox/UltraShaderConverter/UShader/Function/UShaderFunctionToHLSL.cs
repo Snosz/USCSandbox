@@ -106,7 +106,7 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Functi
 
             if (_shader.shaderFunctionType == UShaderFunctionType.Vertex)
             {
-                AppendLine("struct appdata");
+                AppendLine($"struct {USILConstants.VERT_INPUT_STRUCT_NAME}");
                 AppendLine("{");
                 _indentLevel++;
                 foreach (USILInputOutput input in _shader.inputs)
@@ -116,7 +116,7 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Functi
                 _indentLevel--;
                 AppendLine("};");
 
-                AppendLine("struct v2f");
+                AppendLine($"struct {USILConstants.VERT_TO_FRAG_STRUCT_NAME}");
                 AppendLine("{");
                 _indentLevel++;
                 foreach (USILInputOutput output in _shader.outputs)
@@ -167,7 +167,7 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Functi
         {
             if (_shader.shaderFunctionType == UShaderFunctionType.Vertex)
             {
-                AppendLine($"{USILConstants.VERT_TO_FRAG_STRUCT_NAME} vert(appdata {USILConstants.VERT_INPUT_NAME})");
+                AppendLine($"{USILConstants.VERT_TO_FRAG_STRUCT_NAME} vert({USILConstants.VERT_INPUT_STRUCT_NAME} {USILConstants.VERT_INPUT_NAME})");
             }
             else
             {
@@ -178,7 +178,7 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Functi
                     // not part of v2f
                     args += $", {frontFace.format} {frontFace.name}: VFACE";
                 }
-                AppendLine($"{USILConstants.FRAG_OUTPUT_STRUCT_NAME} frag({args})");
+                AppendLine($"{USILConstants.FRAG_OUTPUT_STRUCT_NAME} frag({args}) : SV_Target");
             }
             AppendLine("{");
             _indentLevel++;
