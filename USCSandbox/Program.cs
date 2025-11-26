@@ -183,6 +183,8 @@ namespace USCSandbox
                 var shaderProcessor = new ShaderProcessor(shaderBf, ver.Value, platform, dumpEntries, firstVariantOnly);
                 string shaderText = shaderProcessor.Process();
 
+                shaderName = shaderName.Replace("/", "_");
+
                 Directory.CreateDirectory(Path.Combine(Environment.CurrentDirectory, "out", Path.GetDirectoryName(shaderName)!));
                 File.WriteAllText($"{Path.Combine(Environment.CurrentDirectory, "out", shaderName)}.shader", shaderText);
                 Console.WriteLine($"[{shaderInf.PathId}] {shaderName} decompiled");
