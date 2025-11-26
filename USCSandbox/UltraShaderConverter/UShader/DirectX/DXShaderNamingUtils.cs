@@ -158,7 +158,10 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Direct
                 "SV_POSITION" => "position",
                 "SV_Position" => "position",
                 "SV_IsFrontFace" => "facing",
-                "POSITION" => "vertex",
+                "POSITION" => "positionOS",
+                "NORMAL" => "normalOS",
+                "TEXCOORD" => $"uv{input.index}",
+
                 _ => type.ToLower(),
             };
             return name;
@@ -183,8 +186,9 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Direct
 
             string name = output.name switch
             {
-                "SV_POSITION" => "position",
+                "SV_POSITION" => "positionHCS",
                 "POSITION" => "vertex",
+                "TEXCOORD" => $"uv{output.index}",
                 _ => type.ToLower(),
             };
 
@@ -197,25 +201,25 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Direct
             switch (typeName)
             {
                 case "SV_Depth":
-                {
-                    return "oDepth";
-                }
+                    {
+                        return "oDepth";
+                    }
                 case "SV_Coverage":
-                {
-                    return "oMask";
-                }
+                    {
+                        return "oMask";
+                    }
                 case "SV_DepthGreaterEqual":
-                {
-                    return "oDepthGE";
-                }
+                    {
+                        return "oDepthGE";
+                    }
                 case "SV_DepthLessEqual":
-                {
-                    return "oDepthLE";
-                }
+                    {
+                        return "oDepthLE";
+                    }
                 case "SV_StencilRef":
-                {
-                    return "oStencilRef"; // not in 3dmigoto
-                }
+                    {
+                        return "oStencilRef"; // not in 3dmigoto
+                    }
             }
 
             return string.Empty;
@@ -227,65 +231,65 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Direct
             switch (operandType)
             {
                 case USILOperandType.InputCoverageMask:
-                {
-                    return "vCoverage";
-                }
+                    {
+                        return "vCoverage";
+                    }
                 case USILOperandType.InputThreadGroupID:
-                {
-                    return "vThreadGroupID";
-                }
+                    {
+                        return "vThreadGroupID";
+                    }
                 case USILOperandType.InputThreadID:
-                {
-                    return "vThreadID";
-                }
+                    {
+                        return "vThreadID";
+                    }
                 case USILOperandType.InputThreadIDInGroup:
-                {
-                    return "vThreadIDInGroup";
-                }
+                    {
+                        return "vThreadIDInGroup";
+                    }
                 case USILOperandType.InputThreadIDInGroupFlattened:
-                {
-                    return "vThreadIDInGroupFlattened";
-                }
+                    {
+                        return "vThreadIDInGroupFlattened";
+                    }
                 case USILOperandType.InputPrimitiveID:
-                {
-                    return "vPrim";
-                }
+                    {
+                        return "vPrim";
+                    }
                 case USILOperandType.InputForkInstanceID:
-                {
-                    return "vForkInstanceID";
-                }
+                    {
+                        return "vForkInstanceID";
+                    }
                 case USILOperandType.InputGSInstanceID:
-                {
-                    return "vGSInstanceID";
-                }
+                    {
+                        return "vGSInstanceID";
+                    }
                 case USILOperandType.InputDomainPoint:
-                {
-                    return "vDomain";
-                }
+                    {
+                        return "vDomain";
+                    }
                 case USILOperandType.OutputControlPointID:
-                {
-                    return "outputControlPointID"; // not in 3dmigoto
-                }
+                    {
+                        return "outputControlPointID"; // not in 3dmigoto
+                    }
                 case USILOperandType.OutputDepth:
-                {
-                    return "oDepth";
-                }
+                    {
+                        return "oDepth";
+                    }
                 case USILOperandType.OutputCoverageMask:
-                {
-                    return "oMask";
-                }
+                    {
+                        return "oMask";
+                    }
                 case USILOperandType.OutputDepthGreaterEqual:
-                {
-                    return "oDepthGE";
-                }
+                    {
+                        return "oDepthGE";
+                    }
                 case USILOperandType.OutputDepthLessEqual:
-                {
-                    return "oDepthLE";
-                }
+                    {
+                        return "oDepthLE";
+                    }
                 case USILOperandType.StencilRef:
-                {
-                    return "oStencilRef"; // not in 3dmigoto
-                }
+                    {
+                        return "oStencilRef"; // not in 3dmigoto
+                    }
             }
 
             return string.Empty;
