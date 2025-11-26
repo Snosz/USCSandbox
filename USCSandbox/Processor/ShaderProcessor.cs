@@ -399,7 +399,7 @@ namespace USCSandbox.Processor
                     if (!wroteCbufferHeaderYet && nonGlobalCbuffer)
                     {
                         sb.Append(new string(' ', depth * 4)); // todo: new stringbuilder
-                        sb.AppendLine($"// CBUFFER_START({cbuffer.Name}) // {cbufferIndex}");
+                        sb.AppendLine($"CBUFFER_START({cbuffer.Name}) // {cbufferIndex}");
                         depth++;
                     }
 
@@ -409,14 +409,14 @@ namespace USCSandbox.Processor
                         {
                             sb.Append(new string(' ', depth * 4));
                             if (nonGlobalCbuffer)
-                                sb.Append("// ");
+                                sb.Append("");
                             sb.AppendLine($"{typeName} {name}[{param.ArraySize}]; // {param.Index} (starting at cb{cbufferIndex}[{param.Index / 16}].{chars[param.Index % 16 / 4]})");
                         }
                         else
                         {
                             sb.Append(new string(' ', depth * 4));
                             if (nonGlobalCbuffer && !cbuffer.Name.StartsWith("UnityPerDrawSprite"))
-                                sb.Append("// ");
+                                sb.Append("");
                             sb.AppendLine($"{typeName} {name}; // {param.Index} (starting at cb{cbufferIndex}[{param.Index / 16}].{chars[param.Index % 16 / 4]})");
                         }
                         declaredCBufs.Add(name);
@@ -426,7 +426,7 @@ namespace USCSandbox.Processor
                     {
                         depth--;
                         sb.Append(new string(' ', depth * 4));
-                        sb.AppendLine("// CBUFFER_END");
+                        sb.AppendLine("CBUFFER_END");
                         wroteCbufferHeaderYet = true;
                     }
                 }
