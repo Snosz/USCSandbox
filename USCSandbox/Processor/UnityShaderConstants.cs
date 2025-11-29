@@ -93,7 +93,6 @@
             "_ProjectionParams",
             "_ScreenParams",
             "_WorldSpaceCameraPos",
-            "_WorldSpaceLightPos0",
             "_ZBufferParams",
             "_LightPositionRange",
             "_PPLAmbient",
