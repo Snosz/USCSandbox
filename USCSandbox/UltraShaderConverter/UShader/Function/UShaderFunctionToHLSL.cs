@@ -218,7 +218,8 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Functi
                 }
                 else
                 {
-                    AppendLine($"{local.type} {local.name};");
+                    // Lazy solution to force initialized
+                    AppendLine($"{local.type} {local.name} = ({local.type})0;");
                 }
             }
         }
