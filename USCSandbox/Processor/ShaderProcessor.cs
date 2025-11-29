@@ -403,8 +403,10 @@ namespace USCSandbox.Processor
 
                     if (!wroteCbufferHeaderYet && nonGlobalCbuffer)
                     {
-                        sb.Append(new string(' ', depth * 4)); // todo: new stringbuilder
-                        sb.AppendLine($"CBUFFER_START({cbuffer.Name}) // {cbufferIndex}");
+                        sb.Append(new string(' ', depth * 4));
+                        sb.AppendLine(cbuffer.Name == "$Globals"
+                            ? $"CBUFFER_START(UnityPerFrame) // {cbufferIndex}"
+                            : $"CBUFFER_START({cbuffer.Name}) // {cbufferIndex}");
                         depth++;
                     }
 
