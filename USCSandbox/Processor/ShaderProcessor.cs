@@ -146,6 +146,7 @@ namespace USCSandbox.Processor
                 defineSb.AppendLine("#pragma fragment frag");
             }
 
+            defineSb.Append(new string(' ', depth * 4));
             defineSb.AppendLine("#pragma target 5.0");
 
             defineSb.AppendLine();
@@ -460,7 +461,7 @@ namespace USCSandbox.Processor
                             sb.AppendLine($"samplerCUBE {name}; // {param.Index}");
                             break;
                         case 5:
-                            sb.AppendLine($"UNITY_DECLARE_TEX2DARRAY({name}); // {param.Index}");
+                            sb.AppendLine($"TEXTURE2D_ARRAY({name}); // {param.Index}");
                             break;
                         case 6:
                             sb.AppendLine($"UNITY_DECLARE_TEXCUBEARRAY({name}); // {param.Index}");
