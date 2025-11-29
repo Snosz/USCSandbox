@@ -29,6 +29,8 @@ namespace USCSandbox.Processor
             _sb = new StringBuilderIndented();
         }
 
+        // TODO: cleanup invalid cb data due to cbuffer modifications
+
         public string Process()
         {
             _sb.Clear();
@@ -106,7 +108,8 @@ namespace USCSandbox.Processor
         private void WritePassBody(
             BlobManager blobManager,
             List<ShaderProgramBasket> baskets,
-            int depth)
+            int depth,
+            List<ConstantBufferParameter> unityPerMaterialCBParams)
         {
             _sb.AppendLine("HLSLPROGRAM");
 
@@ -221,6 +224,65 @@ namespace USCSandbox.Processor
                 Directory.CreateDirectory(Path.Combine(Environment.CurrentDirectory, "dbg_entries"));
             }
 
+            // Build up unique buffers and vars
+
+            List<ConstantBuffer> mergedCBuffers = new List<ConstantBuffer>();
+            List<TextureParameter> allTextures = new List<TextureParameter>();
+
+            foreach (var basket in basketsInfo)
+            {
+                var progInfo = basket.progInfo;
+                var subProgInfo = basket.subProgInfo;
+                var index = basket.index;
+
+                var subProg = blobManager.GetShaderSubProgram((int)subProgInfo.BlobIndex);
+
+                ShaderParams param;
+                if (index != -1)
+                {
+                    param = blobManager.GetShaderParams(index);
+                }
+                else
+                {
+                    param = subProg.ShaderParams;
+                }
+
+                param.CombineCommon(progInfo);
+                foreach (ConstantBuffer cbuffer in param.ConstantBuffers)
+                {
+                    if (mergedCBuffers.Find(c => c.Name == cbuffer.Name) == null)
+                    {
+                        if (cbuffer.Name == "UnityPerMaterial")
+                        {
+                            cbuffer.CBParams.Clear();
+                            cbuffer.CBParams = unityPerMaterialCBParams;
+                        }
+                        mergedCBuffers.Add(cbuffer);
+                    }
+                    else
+                    {
+                        var mCB = mergedCBuffers.Find(c => c.Name == cbuffer.Name);
+                        foreach (var cParam in cbuffer.CBParams)
+                        {
+                            if (mCB.CBParams.Find(p => p.ParamName == cParam.ParamName) == null)
+                            {
+                                mCB.CBParams.Add(cParam);
+                            }
+                        }
+                    }
+                }
+                foreach (var x in param.TextureParameters)
+                {
+                    if (allTextures.Find(t => t.Name == x.Name) == null)
+                    {
+                        allTextures.Add(x);
+                    }
+                }
+            }
+
+            bool declaredMergedCBufs = false;
+            bool declaredPassTextures = false;
+
             foreach (var basket in basketsInfo)
             {
                 var structSb = new StringBuilder();
@@ -293,18 +355,30 @@ namespace USCSandbox.Processor
                     structSb.Append($"#{preprocessorDirective} {string.Join(" && ", keywords)}");
                 }
 
-                cbufferSb.Append(new string(' ', depth * 4));
-                cbufferSb.AppendLine($"// CBs for {programType}");
-
-                foreach (ConstantBuffer cbuffer in param.ConstantBuffers)
+                if (!declaredMergedCBufs)
                 {
-                    cbufferSb.Append(WritePassCBuffer(param, declaredCBufs[string.Join("-", keywords)], cbuffer, depth));
+                    cbufferSb.Append(new string(' ', depth * 4));
+                    cbufferSb.AppendLine($"// CBs for {programType}");
+
+                    foreach (ConstantBuffer cbuffer in mergedCBuffers)
+                    {
+                        cbufferSb.Append(WritePassCBuffer(param, declaredCBufs[string.Join("-", keywords)], cbuffer, depth));
+
+                    }
+                    declaredMergedCBufs = true;
                 }
 
-                texSb.Append(new string(' ', depth * 4));
-                texSb.AppendLine($"// Textures for {programType}");
 
-                texSb.Append(WritePassTextures(param, declaredCBufs[string.Join("-", keywords)], depth));
+                if (!declaredPassTextures)
+                {
+                    texSb.Append(new string(' ', depth * 4));
+                    texSb.AppendLine($"// Textures for {programType}");
+
+                    texSb.Append(WritePassTextures(allTextures, declaredCBufs[string.Join("-", keywords)], depth));
+
+                    declaredPassTextures = true;
+                }
+
 
                 switch (programType)
                 {
@@ -383,71 +457,68 @@ namespace USCSandbox.Processor
             StringBuilder sb = new StringBuilder();
             if (cbuffer != null)
             {
-                bool nonGlobalCbuffer = cbuffer.Name != "$Globals";
                 int cbufferIndex = shaderParams.ConstantBuffers.IndexOf(cbuffer);
 
                 bool wroteCbufferHeaderYet = false;
 
                 char[] chars = new char[] { 'x', 'y', 'z', 'w' };
                 List<ConstantBufferParameter> allParams = cbuffer.CBParams;
+
                 foreach (ConstantBufferParameter param in allParams)
                 {
                     string typeName = DXShaderNamingUtils.GetConstantBufferParamTypeName(param);
                     string name = param.ParamName;
 
-                    // skip things like unity_MatrixVP if they show up in $Globals
                     if (UnityShaderConstants.INCLUDED_UNITY_PROP_NAMES.Contains(name))
                     {
                         continue;
                     }
 
-                    if (!wroteCbufferHeaderYet && nonGlobalCbuffer)
+                    if (!wroteCbufferHeaderYet)
                     {
                         sb.Append(new string(' ', depth * 4));
                         sb.AppendLine(cbuffer.Name == "$Globals"
                             ? $"CBUFFER_START(UnityPerFrame) // {cbufferIndex}"
                             : $"CBUFFER_START({cbuffer.Name}) // {cbufferIndex}");
                         depth++;
+                        wroteCbufferHeaderYet = true;
                     }
 
                     if (!declaredCBufs.Contains(name))
                     {
+                        sb.Append(new string(' ', depth * 4));
                         if (param.ArraySize > 0)
                         {
-                            sb.Append(new string(' ', depth * 4));
-                            if (nonGlobalCbuffer)
-                                sb.Append("");
                             sb.AppendLine($"{typeName} {name}[{param.ArraySize}]; // {param.Index} (starting at cb{cbufferIndex}[{param.Index / 16}].{chars[param.Index % 16 / 4]})");
                         }
                         else
                         {
-                            sb.Append(new string(' ', depth * 4));
-                            if (nonGlobalCbuffer && !cbuffer.Name.StartsWith("UnityPerDrawSprite"))
+                            if (!cbuffer.Name.StartsWith("UnityPerDrawSprite"))
                                 sb.Append("");
                             sb.AppendLine($"{typeName} {name}; // {param.Index} (starting at cb{cbufferIndex}[{param.Index / 16}].{chars[param.Index % 16 / 4]})");
                         }
                         declaredCBufs.Add(name);
                     }
+                }
 
-                    if (!wroteCbufferHeaderYet && nonGlobalCbuffer)
-                    {
-                        depth--;
-                        sb.Append(new string(' ', depth * 4));
-                        sb.AppendLine("CBUFFER_END");
-                        wroteCbufferHeaderYet = true;
-                    }
+                if (wroteCbufferHeaderYet)
+                {
+                    depth--;
+                    sb.Append(new string(' ', depth * 4));
+                    sb.AppendLine("CBUFFER_END");
                 }
             }
             return sb.ToString();
         }
 
         private string WritePassTextures(
-            ShaderParams shaderParams, HashSet<string> declaredCBufs, int depth)
+            List<TextureParameter> textureParameters, HashSet<string> declaredCBufs, int depth)
         {
             StringBuilder sb = new StringBuilder();
-            foreach (TextureParameter param in shaderParams.TextureParameters)
+            foreach (TextureParameter param in textureParameters)
             {
                 string name = param.Name;
+
                 if (!declaredCBufs.Contains(name) && !UnityShaderConstants.BUILTIN_TEXTURE_NAMES.Contains(name))
                 {
                     sb.Append(new string(' ', depth * 4));
@@ -597,6 +668,9 @@ namespace USCSandbox.Processor
         private void WritePasses(BlobManager blobManager, AssetTypeValueField subshader)
         {
             var passes = subshader["m_Passes.Array"];
+
+            List<ConstantBufferParameter> unityPerMaterialCBParams = new List<ConstantBufferParameter>();
+
             foreach (var pass in passes)
             {
                 var usePassName = pass["m_UseName"].AsString;
@@ -650,8 +724,60 @@ namespace USCSandbox.Processor
                         baskets.Add(new ShaderProgramBasket(fragInfo, fragProgInfos[i],
                             fragInfo.ParameterBlobIndices.Count > 0 ? (int)fragInfo.ParameterBlobIndices[i] : -1));
                     }
+
                     if (baskets.Count > 0)
-                        WritePassBody(blobManager, baskets, _sb.GetIndent());
+                    {
+                        if (unityPerMaterialCBParams.Count == 0)
+                        {
+                            var basketsInfo = baskets
+                                .Select(x =>
+                                new
+                                {
+                                    progInfo = x.ProgramInfo,
+                                    subProgInfo = x.SubProgramInfo,
+                                    index = x.ParameterBlobIndex,
+                                    subProg = blobManager.GetShaderSubProgram((int)x.SubProgramInfo.BlobIndex)
+                                })
+                                .OrderBy(x => x.subProg.GetProgramType(_engVer))
+                                .ThenByDescending(x => x.subProg.GlobalKeywords.Concat(x.subProg.LocalKeywords).Count())
+                                .ToList();
+                            foreach (var basket in basketsInfo)
+                            {
+                                var progInfo = basket.progInfo;
+                                var subProgInfo = basket.subProgInfo;
+                                var index = basket.index;
+
+                                var subProg = blobManager.GetShaderSubProgram((int)subProgInfo.BlobIndex);
+
+                                ShaderParams param;
+                                if (index != -1)
+                                {
+                                    param = blobManager.GetShaderParams(index);
+                                }
+                                else
+                                {
+                                    param = subProg.ShaderParams;
+                                }
+
+                                param.CombineCommon(progInfo);
+                                foreach (ConstantBuffer cbuffer in param.ConstantBuffers)
+                                {
+                                    if (cbuffer.Name == "UnityPerMaterial")
+                                    {
+                                        foreach (var cParam in cbuffer.CBParams)
+                                        {
+                                            if (unityPerMaterialCBParams.Find(p => p.ParamName == cParam.ParamName) == null)
+                                            {
+                                                unityPerMaterialCBParams.Add(cParam);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        WritePassBody(blobManager, baskets, _sb.GetIndent(), unityPerMaterialCBParams);
+                    }
                 }
                 _sb.Unindent();
                 _sb.AppendLine("}");
