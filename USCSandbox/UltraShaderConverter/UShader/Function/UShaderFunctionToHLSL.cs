@@ -533,11 +533,18 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Functi
             bool samplerType = srcOps[samplerTypeIdx].immValueInt[0] == 1;
             string args = $"{srcOps[2]}, {srcOps[0]}";
             string value;
+
+            string samp = $"sampler_{srcOps[2]}";
+            samp = samp.Replace("sampler__", "sampler_");
+
             if (!samplerType)
             {
                 value = textureOperand.operandType switch
                 {
-                    USILOperandType.Sampler2D => $"tex2D({args})",
+                    USILOperandType.Sampler2D =>
+                        $"{(srcOps[2].ToString() == "_MainLightShadowmapTexture" || srcOps[2].ToString() == "_AdditionalLightsShadowmapTexture"
+                            ? "SAMPLE_TEXTURE2D_SHADOW"
+                            : "SAMPLE_TEXTURE2D")}({srcOps[2]}, {samp}, float3({srcOps[0]}, 0))",
                     USILOperandType.Sampler3D => $"tex3D({args})",
                     USILOperandType.SamplerCube => $"texCUBE({args})",
                     USILOperandType.Sampler2DArray => $"UNITY_SAMPLE_TEX2DARRAY({args})",
@@ -576,15 +583,25 @@ namespace AssetRipper.Export.Modules.Shaders.UltraShaderConverter.UShader.Functi
             {
                 args = $"{srcOps[2]}, float4({srcOps[0]}, {srcOps[3]})";
             }
+            string coord3 = srcOps[0].mask.Length == 2
+                ? $"float3({srcOps[0]}, 0)"
+                : $"{srcOps[0]}";
+            string lod = $"{srcOps[3]}";
+            string tex = $"{srcOps[2]}";
+
+            string samp = $"sampler_{srcOps[2]}";
+
+            // force one underscore, is this silly?
+            samp = samp.Replace("sampler__", "sampler_");
 
             string value;
             if (!samplerType)
             {
                 value = textureOperand.operandType switch
                 {
-                    USILOperandType.Sampler2D => $"tex2Dlod({args})",
+                    USILOperandType.Sampler2D => $"SAMPLE_TEXTURE2D_LOD({tex}, {samp}, {coord3}, {lod})",
                     USILOperandType.Sampler3D => $"tex3Dlod({args})",
-                    USILOperandType.SamplerCube => $"texCUBElod({args})",
+                    USILOperandType.SamplerCube => $"SAMPLE_TEXTURECUBE_LOD({tex}, {samp}, {coord3}, {lod})",
                     USILOperandType.Sampler2DArray => $"UNITY_SAMPLE_TEX2DARRAY_LOD({args})",
                     USILOperandType.SamplerCubeArray => $"UNITY_SAMPLE_TEXCUBEARRAY_LOD({args})",
                     _ => $"texNDlod({args})" // unknown real type

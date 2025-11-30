@@ -156,6 +156,8 @@ namespace USCSandbox.Processor
 
             defineSb.Append(new string(' ', depth * 4));
             defineSb.AppendLine("#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"");
+            defineSb.Append(new string(' ', depth * 4));
+            defineSb.AppendLine("#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl\"");
 
             defineSb.AppendLine();
 
@@ -202,7 +204,7 @@ namespace USCSandbox.Processor
             foreach (string keyword in optionalKeywords)
             {
                 defineSb.Append(new string(' ', depth * 4));
-                defineSb.AppendLine($"#pragma shader_feature {keyword}");
+                defineSb.AppendLine($"#pragma multi_compile {keyword}");
             }
 
             bool encounterdVert = false;
@@ -525,7 +527,9 @@ namespace USCSandbox.Processor
                     switch (param.Dim)
                     {
                         case 2:
-                            sb.AppendLine($"sampler2D {name}; // {param.Index}");
+                            sb.AppendLine($"TEXTURE2D({name}); // {param.Index}");
+                            sb.Append(new string(' ', depth * 4));
+                            sb.AppendLine($"SAMPLER(sampler{name}); // {param.Index}");
                             break;
                         case 3:
                             sb.AppendLine($"sampler3D {name}; // {param.Index}");
@@ -540,7 +544,10 @@ namespace USCSandbox.Processor
                             sb.AppendLine($"UNITY_DECLARE_TEXCUBEARRAY({name}); // {param.Index}");
                             break;
                         default:
-                            sb.AppendLine($"sampler2D {name}; // {param.Index} // Unsure of real type ({param.Dim})");
+                            sb.AppendLine($"TEXTURE2D({name}); // {param.Index} // Unsure of real type ({param.Dim})");
+                            sb.Append(new string(' ', depth * 4));
+                            sb.AppendLine($"SAMPLER(sampler{name}); // {param.Index} // Unsure of real type ({param.Dim})");
+
                             break;
                     }
                     declaredCBufs.Add(name);

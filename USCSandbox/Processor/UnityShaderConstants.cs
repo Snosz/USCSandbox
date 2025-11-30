@@ -15,7 +15,12 @@
             "unity_SpecCube1",
             "unity_ProbeVolumeSH",
             "_GlossyEnvironmentCubeMap",
-            "urp_ReflProbes_Atlas"
+            "urp_ReflProbes_Atlas",
+
+            // Shadows.hlsl
+            "_ScreenSpaceShadowmapTexture",
+            "_MainLightShadowmapTexture",
+            "_AdditionalLightsShadowmapTexture"
         };
 
         // TODO: same here
@@ -35,7 +40,8 @@
             "UnityFog",
             "UnityLightmaps",
             "UnityReflectionProbes",
-            "UnityProbeVolume"
+            "UnityProbeVolume",
+            "LightShadows"
         };
 
         // these start showing up in $Globals in later versions (2020+?)
@@ -136,7 +142,31 @@
             "_AdditionalLightsAttenuation",
             "_AdditionalLightsSpotDir",
             "_AdditionalLightsOcclusionProbes",
-            "_AdditionalLightsLayerMasks"
+            "_AdditionalLightsLayerMasks",
+
+            // Shadows.hlsl
+            "_MainLightWorldToShadow",
+            "_CascadeShadowSplitSpheres0",
+            "_CascadeShadowSplitSpheres1",
+            "_CascadeShadowSplitSpheres2",
+            "_CascadeShadowSplitSpheres3",
+            "_CascadeShadowSplitSphereRadii",
+
+            "_MainLightShadowOffset0",
+            "_MainLightShadowOffset1",
+            "_MainLightShadowParams",
+            "_MainLightShadowmapSize",
+
+            "_AdditionalShadowOffset0",
+            "_AdditionalShadowOffset1",
+            "_AdditionalShadowFadeParams",
+            "_AdditionalShadowmapSize",
+
+            "_AdditionalShadowParams",
+            "_AdditionalLightsWorldToShadow",
+
+            "_ShadowBias",
+
         };
 
         // not in cgincludes but needed
